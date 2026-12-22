@@ -1,0 +1,1202 @@
+From 5f59736cfb55bbf719396110d7f747ab415616cc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 22 Dec 2026 17:35:21 +0000
+Subject: [PATCH] docs(roadmap): hoja de ruta v4, que se sienta bien (R0-R5)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Ciudad, editor, animaciones, dificultad y rendimiento, con causa, arreglo y prueba de cada tarea. El código del juego no cambia, salvo el texto del botón Roadmap.
+
+Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01H8XMK31d9iBJa8yMsEJrjK
+---
+ 02-DOCS/wiki/gdd/handoff.md               |  11 +-
+ 02-DOCS/wiki/gdd/roadmap.md               |  72 +--
+ 02-DOCS/wiki/index.md                     |   1 +
+ 02-DOCS/wiki/planes/que-se-sienta-bien.md | 234 ++++++++
+ AGENTS.md                                 |   2 +-
+ CLAUDE.md                                 |   4 +-
+ index.html                                |   2 +-
+ roadmap-data.js                           | 656 +++++++++++++++++++---
+ roadmap.html                              |   4 +-
+ 9 files changed, 837 insertions(+), 149 deletions(-)
+ create mode 100644 02-DOCS/wiki/planes/que-se-sienta-bien.md
+
+diff --git a/02-DOCS/wiki/gdd/handoff.md b/02-DOCS/wiki/gdd/handoff.md
+index e2f918d..c572f20 100644
+--- a/02-DOCS/wiki/gdd/handoff.md
++++ b/02-DOCS/wiki/gdd/handoff.md
+@@ -3,7 +3,7 @@ type: handoff
+ title: Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
+ description: Punto único de verdad para continuar el trabajo entre sesiones y entre distintos agentes (Gemini/Antigravity, Claude Code, Codex, etc.) sin perder contexto ni duplicar trabajo.
+ tags: [handoff, multi-agent, roadmap, status, context]
+-timestamp: 2026-12-10T22:00:00+01:00
++timestamp: 2026-12-22T18:40:00+01:00
+ ---
+ 
+ # Stick Rōnin 3D — Estado Vivo y Relevo Multi-Agente
+@@ -13,7 +13,14 @@ timestamp: 2026-12-10T22:00:00+01:00
+ 
+ ---
+ 
+-## Ahora mismo · Campaña 2 en marcha (15 dic 2026, Claude Code)
++## Ahora mismo · Hoja de ruta v4 (22 dic 2026, Claude Code)
++- **Por qué:** Daniel siente el juego muy fácil y soso, y el editor no funciona bien.
++- **Hecho:** revisión con 17 partidas de robot, medidas del editor y hoja de ruta nueva (R0–R5). **El código del juego y del editor sigue sin arreglar**; en `index.html` solo cambia el texto del botón «Roadmap».
++- **Siguiente paso exacto:** leer [Que se sienta bien](../planes/que-se-sienta-bien.md), crear el worktree `r0-ciudad` desde `origin/dev` y empezar por `r0-1` con la prueba que falla.
++- **Avisos:** las fases van de una en una, porque casi todas tocan `index.html`. Las cifras marcadas como propuesta las confirma Daniel. Sin mapas, jefes ni armas nuevos hasta cerrar R3.
++- **Sin probar:** nada de esto se ha medido en un Android real.
++
++## Relevo anterior · Campaña 2 (15 dic 2026, Claude Code)
+ - **En `dev`:** c2-1 (fallos de la auditoría), c2-2 y c2-3 (equilibrio y dioses; sin partidas largas de comprobación) y c2-6 (objetivos dentro de la oleada), y c2-10 (sellos de calamidad, sello dorado y altar), los modelos del cangrejo, el coloso marino y el rey oni (sin usar aún), c2-7 (mapa del Puerto Fantasma con marea, cangrejo acorazado y jefe Umibōzu) y c2-4 (el poder se ve en arma, estela, rōnin y cartas; el adorno del shinobi apenas se ve). También los modelos de Puerto y Fragua (43 piezas), aún sin usar en el juego; flojas: `mena_volcanica` (rehacer), `craneo_oni` y `puerta_oni`. Prueba: `node tests/e2e/verify-c2.mjs`.
+ - **También en `dev` (15 dic):** c2-5 (despertar de armas, 12 evoluciones) y c2-8 (Fragua volcánica, mapa 3, con escoria y menas volcánicas, y el jefe Shuten-dōji con dos fases).
+ - **También en `dev` (15 dic, tarde):** c2-9 (Eclipse del santuario roto, mapa 4, con clima de dioses corruptos y el jefe Yamata-no-Orochi). **La Campaña 2 está completa en `dev`.**
+diff --git a/02-DOCS/wiki/gdd/roadmap.md b/02-DOCS/wiki/gdd/roadmap.md
+index ab73584..a536318 100644
+--- a/02-DOCS/wiki/gdd/roadmap.md
++++ b/02-DOCS/wiki/gdd/roadmap.md
+@@ -1,57 +1,33 @@
+ ---
+ type: design
+-title: Stick Rōnin 3D — Roadmap (survivor hack-and-slash)
+-description: Plan por fases desde el giro del 8 dic 2026. Primero combate más claro, luego contenido y progresión, y rendimiento móvil.
+-tags: [roadmap, survivor, hack-and-slash, mobile, game-feel]
+-timestamp: 2026-12-09T11:10:00+01:00
+-status: agreed-v3
++title: Stick Rōnin 3D — Hoja de ruta v4 (que se sienta bien)
++description: Fases desde el 22 dic 2026. Primero lo que falla, luego el editor, las animaciones, la dificultad y el rendimiento.
++tags: [roadmap, survivor, hack-and-slash, editor, animaciones, dificultad]
++timestamp: 2026-12-22T18:40:00+01:00
++status: agreed-v4
+ ---
+ 
+-# Stick Rōnin 3D — Roadmap
++# Stick Rōnin 3D — Hoja de ruta v4
+ 
+-> El estado vivo y las tareas están en `roadmap-data.js`, que se ve en `roadmap.html`.
+-> Este documento fija las fases y sus puertas. Es el orden que eligió Daniel el 8 dic 2026.
++> Estado vivo: `roadmap-data.js`, que se ve en `roadmap.html`.
++> Cómo hacer cada tarea, con mediciones: [Que se sienta bien](../planes/que-se-sienta-bien.md).
+ 
+-## F0 · Giro a survivor ✅
+-- Retirar el Modo Historia de `index.html`.
+-- Dash con 2 cargas tras el especial (mismo botón).
+-- Roadmap y GDD nuevos.
++**Por qué cambia (Daniel, 22 dic 2026):** el juego es muy fácil y soso, sobre todo en las animaciones, y el editor no funciona bien. Ya hay 5 mapas, 6 jefes y 12 armas: antes de añadir más, lo que hay tiene que sentirse bien.
+ 
+-## F1 · Combate más claro (en curso)
+-**Puerta:** Daniel juega en Android y dice que el combate se entiende y se siente mejor que en la v1.7.
+-1. Dash con cargas ajustado en Android.
+-2. Esquiva perfecta 避 pulida: ventana, recarga y señal de golpe entrante.
+-3. HUD táctil con menos botones y más claros.
+-4. Avisos 危 en ataques fuertes de onis y jefes. ✅
+-5. Postura y ejecución 忍殺 en jefes. ✅ (onis grandes, pendiente)
+-6. Game feel por niveles.
+-7. Validación en Android.
++| Fase | Qué se consigue | Se cierra cuando |
++|---|---|---|
++| **R0 · Ciudad** | Ninguna oleada se queda sin final. Sale la v1.9. | 20 partidas de robot sin cuelgues y Daniel aprueba la v1.9 |
++| **R1 · Editor** | Lo que ves es lo que hace el juego, y se maneja con el dedo. | Daniel retoca un ataque en Android y se ve igual en el juego |
++| **R2 · Animaciones** | Pegar, moverse y recibir golpes tiene vida. | Daniel dice que ya no es soso |
++| **R3 · Dificultad** | Correr no basta y el árbol no regala las primeras oleadas. | Daniel dice que ya no es fácil y que las muertes son justas |
++| **R4 · Rendimiento** | Fluido con hordas grandes. | 45–60 fps en su Android, oleada 15 del bosque |
++| **R5 · Después** | Botones, metas largas, Mesa AR y contenido nuevo. | Se decide al cerrar R3 |
+ 
+-## F2 · Contenido y progresión
+-**Puerta:** Daniel quiere seguir jugando después de la oleada 20.
+-1. Revisión arma por arma.
+-2. Tercer mapa con Blender/MAPJ.
+-3. Jefe nuevo: **Ōmukade 大百足** ✅ (ciempiés/gusano yokai procedural con cadena Verlet, 36 patas IK, avisos 危, postura 忍殺 con corte de cola; oleada 15 y Dojo). v2 (9 dic): silueta de ciempiés yokai y trepa las terrazas de la ciudad.
+-4. Metas largas: árbol (rama 宝 Tesoro ✅), prestigio y desafíos.
+-5. Cofres 箱 con objetos pasivos 道具 y transformaciones por parejas ✅ (petición de Daniel, 8 dic 2026).
+-6. Más dificultad desde la oleada 10 ✅ (`KG.late`).
+-7. **Locomoción procedural de enemigos y horda (`f2-7`) ✅:** 6 marchas procedurales variadas en `SRCrowd` (GPU, 0 CPU extra) + Foot-IK analítico de 2 huesos, *Foot Locking* y muelles de torso (*lean/bank/bob/hit-react*) en enemigos cercanos (`SRLoco`).
++## Qué pasó con las fases anteriores
++- F0, la Campaña 2 y lo terminado de F1 y F2 están en «Ya construido».
++- F1 pendiente: dash y esquiva perfecta → `r3-5`; botones → `r5-1`; golpes por niveles → `r2-8`; prueba en Android → `r0-5`.
++- F2 pendiente: arma por arma → `r2-6`; metas largas → `r5-2`; Mesa AR → `r5-3`.
++- F3 pasa entera a R4.
+ 
+-## F3 · Rendimiento móvil
+-**Puerta:** 45–60 fps en el Android de Daniel en la oleada 15 del bosque.
+-1. Medir en Android real (referencia emulada `CPU ×4` en `412×915`: Ciudad `19,6 FPS` vs Bosque `9,1 FPS`).
+-2. Simplificar enemigos lejanos y limitar los visibles.
+-3. Gore y partículas según presupuesto.
+-4. Valorar dividir `index.html`.
+-
+-## C2 · 2.ª Campaña por venir (Planificación cerrada · 14 dic 2026)
+-> Plan maestro detallado en [`02-DOCS/wiki/planes/segunda-campana.md`](../planes/segunda-campana.md) y evidencia empírica de 5 h en `02-DOCS/raw/worklog/2026-12-14-playtest-5h-campana2.md`.
+-**Puerta:** Daniel valida el plan de contenido, rebalanceo y mejoras visuales post-v1.8 (sin botones táctiles nuevos y manteniendo la dirección survivor hack-and-slash).
+-1. **Parche de integridad post-v1.8 (`c2-1`):** corrección de los 20 bugs/hallazgos `B-01..B-20` (paridad completa de Ōmukade, bloqueo `done='1'` en `kgPickOni`, softlock de Onis en copas del Bosque `B-14`, auto-salto de valla `B-13`, veneno no letal y anti-atascos).
+-2. **Rebalanceo empírico de progresión (`c2-2`, `c2-3`):** rescate de `Nitō`/`Tekkō`, acotado de `Ofuda`, corrección de 5 estilos `Ryū` regresivos, desbloqueo híbrido `WPU` (`×3` peso + planos en Armería), *Pity* Kintsugi en `Piedra de los dioses`, curva híbrida de cofres + tope de `2 Henge` activos, convergencia de las 5 monedas del Árbol v2, 2 santuarios `Hokora` en suelo y `🎲 Dados` que rotan Kami.
+-3. **Sistema de mejoras visuales Sumi-e y Despertar `真打 Shin'uchi` (`c2-4`, `c2-5`):** evolución visual de estelas `trMat` y armas 3D por rareza/afilado, insignias 3D de `Henge` sobre el Rōnin, chips `−1 golpe por zombi` en cartas `#kgo` y 12 evoluciones supremas de arma en oleadas 12–16.
+-4. **3 nuevos biomas + objetivos vivos en arena (`c2-6`..`c2-9`):** Campanas Malditas `鐘`, Círculos de Purificación `祓` y Mensajeros en tejados; **Puerto Fantasma de Dan-no-ura** (Marea Carmesí + **Umibōzu**), **Fragua Volcánica del Monte Hiei** (escoria + **Shuten-dōji**) y **Eclipse del Santuario Roto** (clima de Kami + **Yamata-no-Orochi** en oleada 25).
+-5. **Contratos de Calamidad `災 (1–10)`, Altar Kintsugi y Ranking separado (`c2-10`):** dificultad modular con sellos por arma, sumidero infinito para excedentes post-Árbol (`+72 印`, `🪙/角/霊/桜`) y separación de Camino Puro (Ol. 1) vs Salidas `道`.
+-
+-## Not Now
+-Modo Historia, botones nuevos, publicar en tienda, migrar de motor y Asedio online.
++## Ahora no
++Mapas, jefes y armas nuevos hasta cerrar R3, Modo Historia, botones nuevos, publicar en tienda, migrar de motor y Asedio online.
+diff --git a/02-DOCS/wiki/index.md b/02-DOCS/wiki/index.md
+index 990222e..8bca987 100644
+--- a/02-DOCS/wiki/index.md
++++ b/02-DOCS/wiki/index.md
+@@ -1,5 +1,6 @@
+ # Mapa del wiki
+ 
++- **Plan en marcha (22 dic 2026):** [Que se sienta bien](planes/que-se-sienta-bien.md), con el cómo de cada tarea de la hoja de ruta v4
+ - GDD, Roadmap y Relevo Multi-Agente (Dirección v2.0): [Stick Rōnin 3D — GDD](gdd/stick-ronin-gdd.md) · [Roadmap por objetivos](gdd/roadmap.md) · [Handoff multi-agente](gdd/handoff.md) · [Métricas de nivel](stack/level-design.md) · Web visual: `roadmap.html` + `roadmap-data.js`
+ - Mapas en Blender: guía `guias/mapas-blender.md`, especificación `sdd/specs/mapas-blender.md`, pruebas `sdd/verifications/mapas-blender-2026-12-01.md`
+ - FTD armas bloqueadas y cartel de la forja: `ftd/armas-desbloqueo-y-cartel.md`
+diff --git a/02-DOCS/wiki/planes/que-se-sienta-bien.md b/02-DOCS/wiki/planes/que-se-sienta-bien.md
+new file mode 100644
+index 0000000..272924e
+--- /dev/null
++++ b/02-DOCS/wiki/planes/que-se-sienta-bien.md
+@@ -0,0 +1,234 @@
++---
++type: plan
++title: Que se sienta bien — plan de ejecución de la hoja de ruta v4
++description: Diagnóstico medido (22 dic 2026) y tareas con sitio exacto, solución y prueba para arreglar la ciudad, el editor, las animaciones y la dificultad.
++tags: [roadmap, editor, animaciones, dificultad, fisicas, worktree]
++timestamp: 2026-12-22T18:40:00+01:00
++status: agreed-order
++---
++
++# Que se sienta bien · plan de ejecución
++
++Daniel, 22 dic 2026: el juego le parece **muy fácil** y **soso**, sobre todo en las animaciones, y **el editor no funciona bien**.
++Aceptó este orden: ciudad → editor → animaciones → dificultad. **No se añaden mapas, jefes ni armas hasta cerrar R3.**
++
++- Estado de las tareas: `roadmap-data.js` (se ve en `roadmap.html`). Este documento explica el cómo.
++- Medido sobre `dev` en `ea8bc5f`, con móvil simulado y robots. **Falta comprobarlo en un Android real.**
++- Los números de línea son de ese commit. Si no cuadran, busca por el nombre de la función.
++- Las cifras marcadas con **(propuesta)** no las ha decidido Daniel: enséñale el resultado antes de darlas por buenas.
++
++## Cómo trabajar: un worktree por fase
++
++`index.html` lo tocan casi todas las fases, así que van **de una en una**, no en paralelo.
++
++```bash
++git fetch origin dev
++git worktree add ../stick-ronin-r0 -b r0-ciudad origin/dev
++cd ../stick-ronin-r0 && npm install && npm test
++```
++
++| Fase | Rama | Archivos principales |
++|---|---|---|
++| R0 | `r0-ciudad` | `src/engine/physics.js`, `index.html`, `tests/` |
++| R1 | `r1-editor` | `editor.html`, `src/engine/`, `index.html` |
++| R2 | `r2-animaciones` | `index.html`, `models/zmodel.js`, `editor.html` |
++| R3 | `r3-dificultad` | `index.html`, `tests/` |
++| R4 | `r4-rendimiento` | `index.html`, `src/engine/` |
++
++En cada tarea:
++1. Escribe primero la prueba que falla y después el arreglo.
++2. `engine/*.js` se genera: edita `src/engine/*.js` y ejecuta `npm run build:engine`. Sube el `?v=` de los archivos que cambien.
++3. Pasa `npm test` y `npm run test:e2e`.
++4. Aplica el cambio a todo lo relacionado: guías, ayudas, menú de información, textos y hoja de equilibrio.
++5. Actualiza `roadmap-data.js` y `02-DOCS/wiki/gdd/handoff.md`.
++6. Integra en `dev` cuando funcione. `main` solo con permiso explícito de Daniel.
++
++Siguen en pie las reglas de `CLAUDE.md`: sin botones táctiles nuevos, sin parry ni guardia, sin vídeos de gameplay, sin kanji a la vista, codos y rodillas con sentido, y todo ataque editable en el editor.
++
++---
++
++## R0 · La ciudad no te atasca
++
++### r0-1 · El jugador acaba bajo el suelo
++- **Qué pasa:** en una partida dejó la oleada 10 sin final: jugador en `(-39, -1,8, 0)` y los enemigos sin poder llegar. Corriendo al azar salió 1 vez en 164 recorridos de 25 s, con un dash cerca de `(31,5, 0,2, -12,7)`.
++- **Causa (confirmada con el motor aislado):** `moveBody` en `src/engine/physics.js`. Si tras las dos pasadas horizontales el cuerpo sigue dentro de un muro alto, la parte vertical elige la salida más corta (`pu <= pd`). En un muro de 8 m eso es hacia abajo: exactamente la altura del jugador, 1,8 m, atravesando el suelo. Después lo expulsa hasta el borde del mapa.
++- **Prueba que lo reproduce:** cuerpo `r=0,28 h=1,8` en `(0,0,0)`, entre dos muros de 8 m con caras en `x=-0,2` y `x=0,2`. Hoy da `y=-1,8` en el primer paso y `x=-39` en el segundo.
++- **Arreglo:** no empujar nunca hacia abajo si el resultado queda por debajo del suelo. Si no hay salida, volver a la última posición válida. Como red de seguridad en `index.html`, usar `P.safe` también cuando `P.y < -0,6`, no solo con `P.y < -6`; revisa antes que ningún mapa tenga suelo por debajo de 0.
++- **Hecho cuando:** la prueba anterior está en `tests/unit/physics.test.js` y pasa, y 300 recorridos al azar en la ciudad dan 0 casos.
++
++### r0-2 · Enemigos atascados tras la escalera del castillo
++- **Qué pasa:** en 2 de 17 partidas de robot, varios enemigos quedaron encajados en la esquina entre la escalera norte y el muro: `x` de -28,6 a -31,9 y `z` cerca de -8,2. La oleada no acaba hasta que vas a por ellos.
++- **Causa:** van en línea recta hacia el jugador. La escalera ocupa `x -31,2..-28,8`, `z -13,2..-8` y sus lados no se pueden trepar. El rescate (`wStuck`) no salta si estás a menos de 3,6 m (`STK.far`), aunque haya un muro en medio.
++- **Arreglo:** rodear el obstáculo por el lado más corto cuando no avanzan. Y en `wStuck`, contar como atascado al que está cerca pero sin línea de visión.
++- **Hecho cuando:** un enemigo en `(-31,4, 0, -8,2)` alcanza a un jugador quieto en `(-28,5, 0, -9,3)` en menos de 10 s. Hazlo en una oleada real: en el dojo el rescate no funciona.
++
++### r0-3 · Robot de pruebas para cualquier máquina
++- `tests/e2e/playtest-bot.mjs` solo busca Chrome en una ruta de Windows. Acepta la ruta por variable de entorno y usa el Chromium de Playwright si no hay otra.
++- Añade: aviso y corte si una oleada pasa de 150 s sin enemigos por salir (posición del jugador y de los enemigos), modo «correr en círculos» y opción de no dibujar.
++- **Hecho cuando:** funciona en Windows y en Linux y repite las cifras base de R3.
++
++### r0-4 · Pruebas que fallan a veces
++- `verify-fragua` y `verify-contratos` fallaron 1 de cada 4 veces. Busca la causa; no las saltes ni las repitas hasta que pasen.
++
++### r0-5 · Daniel prueba la Campaña 2 y sale la v1.9
++- Puerto, Fragua, Eclipse y despertar, en su Android, con R0 ya en `dev`. Publicar en `main` solo si dice que sí, con los pasos de versión de `CLAUDE.md`.
++
++---
++
++## R1 · El editor enseña lo que hace el juego
++
++Va antes que las animaciones: si no, cada animación nueva saldría distinta en el juego.
++
++### r1-1 · Un solo reproductor para los dos
++- **Qué pasa:** `editor.html` dibuja con curvas (`cr3`, `cr3Mono`), gira la hoja en arco (`slerp3`), clava los pies (`applyFootPin`) y evita que los brazos crucen el cuerpo (`avoidBodyCollisions`). `kfSample` en `index.html` interpola en línea recta y no hace nada de eso.
++
++| Animación | Punta del arma | Pie que más se va |
++|---|---|---|
++| Katana · desenvaine | 34 cm | 84 cm |
++| Maza · golpe rápido | 25 cm | 37 cm |
++| Katana · en el aire | 19 cm | 2 cm |
++| Katana · tajo giratorio | 4 cm | 50 cm |
++
++- **Arreglo:** sacar ese cálculo a un módulo puro (`src/engine/anim-sample.js`) y que lo usen el editor y el juego.
++- **Cuidado con:**
++  - Los golpes usan el mismo muestreo (`kfHits`): el alcance real cambia un poco. Mídelo antes y después.
++  - El avance del cuerpo (`root`) también cambia, y con él la distancia de cada ataque.
++  - Los pies clavados solo valen con las piernas al 100 %; corriendo mandan las piernas de la carrera.
++  - Los interruptores de curvas y pies del editor deben guardarse en la animación o quitarse. Si solo cambian la vista, vuelve el problema.
++  - Rendimiento: calcula cada animación al cargarla, no en cada fotograma.
++- **Hecho cuando:** una prueba recorre todas las animaciones a 60 pasos por segundo y la diferencia entre editor y juego es menor de 1 cm.
++
++### r1-2 · Tocar no mueve
++- **Qué pasa:** tocar la mano con 3 píxeles de temblor eligió la cadera, movió la pose 13 cm y creó una clave (20 cm en horizontal). En `pointermove`, el primer movimiento ya llama a `ensureKey()`, y el punto salta hasta el dedo.
++- **Arreglo:** no mover ni crear clave hasta arrastrar 8 px **(propuesta)**, y conservar la distancia entre el dedo y el punto.
++- **Hecho cuando:** un toque con 5 px de temblor selecciona y no cambia nada.
++
++### r1-3 · Elegir entre puntos amontonados
++- **Qué pasa:** de media hay 3,7 parejas de puntos a menos de 24 px en vertical y 7 en horizontal. Siempre gana el más cercano.
++- **Arreglo:** al volver a tocar el mismo sitio, pasar al siguiente punto. Mostrar en grande cuál está elegido.
++- **Hecho cuando:** en el tajo frontal (0,108 s) se pueden elegir la cadera y la mano derecha, que están a 5,7 px.
++
++### r1-4 · No perder cambios
++- Un segundo dedo durante el arrastre pone `drag=null` sin llamar a `commit()`: el cambio se ve, pero no se guarda ni se puede deshacer. Guárdalo en ese momento.
++- Los puntos fijados viven en un `WeakMap` por objeto y se pierden al deshacer, rehacer o recargar. Guárdalos en la clave.
++- Comprueba también que la línea de tiempo se redibuja al deshacer (`restore()` no llama a `drawTL()`).
++- **Hecho cuando:** hay pruebas de los tres casos.
++
++### r1-5 · Más muñeco y menos botones
++- **Qué pasa:** el muñeco ocupa el 35 % de la pantalla en vertical y el 31 % en horizontal. En horizontal se cortan 7 de los 13 botones laterales.
++- **Arreglo:** la especificación `sdd/specs/editor-navegacion.md` ya lo resuelve (mover y rotar a la vista, deshacer siempre a mano, pestañas comunes y un solo desplegable), pero **sigue pendiente de aprobar**. Enséñale a Daniel un boceto y espera su sí.
++- **Hecho cuando:** el muñeco tiene al menos el 55 % de la pantalla **(propuesta)** y no hay botones cortados a 412×915 ni a 915×412.
++
++### r1-6 · Ver el ataque quieto y corriendo
++- **Qué pasa:** corriendo, casi solo se ven los brazos del ataque (`LAYER_DEF`: piernas 0,1 y cadera 0,35), y el editor enseña el cuerpo entero.
++- **Arreglo:** un interruptor «Quieto / Corriendo» siempre visible, y el control de mezcla junto a él.
++
++### r1-7 · Poder animar lo que falta
++- Hoy solo hay huecos para reposo, correr y ataques (`SLOTS` en el editor, `KF_SLOTS` en el juego).
++- Añade: dash, salto, aterrizaje, frenazo, golpe recibido leve y fuerte, muerte y ejecución. Si un hueco está vacío, el juego usa la postura de siempre.
++- **Hecho cuando:** una animación creada en cada hueco se ve en el juego.
++
++### r1-8 · Fluidez y prueba de Daniel
++- Cada cambio copia la biblioteca entera (hasta 60 copias). Mide un arrastre con CPU ×4 y optimiza solo si da tirones.
++- **Puerta:** Daniel crea o retoca un ataque en su Android y en el juego se ve igual.
++
++---
++
++## R2 · Animaciones con vida
++
++En vertical el rōnin mide entre 58 y 80 px de alto en una pantalla de 915, visto con 56° de inclinación. A ese tamaño, 25 cm de movimiento son entre 10 y 17 px. **Lo que se lee es la silueta entera:** inclinarse, agacharse, girar y dar un paso. El detalle fino no se ve.
++
++### r2-1 · Recibir un golpe se nota
++- **Qué pasa:** `hurtPlayer` te lanza al aire y usa la postura del salto: 5 cm de diferencia media entre ambas.
++- **Arreglo:** postura propia según la dirección del golpe, leve y fuerte, con recuperación corta. No alargues el tiempo sin control sin medirlo.
++
++### r2-2 · Dash con salida y frenada
++- **Qué pasa:** es una sola postura que se congela a mitad (12 fotogramas).
++- **Arreglo:** estirarse al salir y clavar los pies al llegar. El dash debe seguir saliendo al instante: nada de esperas añadidas.
++
++### r2-3 · Salto, aterrizaje y frenazo
++- Cada uno es una postura fija. Añade impulso, subida, caída y flexión al aterrizar.
++
++### r2-4 · El tronco se retuerce
++- **Qué pasa:** el esqueleto tiene un solo punto para los dos hombros y otro para las dos piernas, así que el pecho no gira respecto a la cadera (`models/zmodel.js`). Por eso los golpes salen rígidos.
++- **Arreglo:** añadir un giro de pecho independiente a las poses, al modelo y al editor, con valor 0 en las animaciones existentes.
++- **Hecho cuando:** las animaciones viejas se ven igual que antes y un tajo nuevo puede girar el pecho antes que la cadera.
++
++### r2-5 · Estela de espada curva
++- **Qué pasa:** las animaciones hechas a mano dejan una estela de 7 a 14 puntos y se ven esquinas. Las automáticas de un solo arco reparten un punto cada 4° y salen lisas.
++- **Arreglo:** hacer el mismo reparto por ángulo en `updateKF` y `kfHits`. No cambies las zonas de daño.
++
++### r2-6 · Ataques exagerados, arma por arma
++- **Qué pasa:** el primer tajo de katana dura 0,2 s y la mayoría de ataques automáticos comparten la misma colocación de pies.
++- **Arreglo:** empezar por katana y seguir con maza y nitō. Más inclinación, un paso real y sostener la postura final. Esa parte final se puede cancelar, para no bajar el ritmo ni el daño por segundo.
++- **Puerta:** Daniel aprueba la katana antes de seguir con las demás.
++
++### r2-7 · Cámara más cerca
++- Hoy está a 14,5 m en vertical y 12,5 en horizontal (`placeCamera`). Prepara 2 o 3 distancias en `dev` para que **Daniel elija**, y comprueba que se siguen viendo las hordas, los jefes y los avisos rojos.
++
++### r2-8 · Golpes con niveles
++- Pausa, temblor, destello y sonido según el golpe: normal, crítico, esquiva perfecta y ejecución. Con los interruptores de Ajustes.
++
++### r2-9 · Reposo y carrera
++- Más balanceo de brazos y cuerpo, con variantes para armas ligeras y pesadas.
++
++---
++
++## R3 · Que cueste ganar
++
++### Cifras base (robot torpe: esquiva 1 de cada 5 golpes)
++
++| Cuenta | Partidas | Resultado |
++|---|---|---|
++| Nueva | 3 | muere en las oleadas 6, 6 y 9 |
++| Árbol al máximo | 3 | llega vivo a la 10 en las tres, casi siempre con la vida llena |
++
++| 20 enemigos, sin atacar ni esquivar | Golpes por minuto |
++|---|---|
++| Quieto | 54–74 |
++| Corriendo sin rumbo | 14–35 |
++| Corriendo en círculos | 0–14 |
++
++Son pocas partidas: repítelas con al menos 5 por caso antes de tocar números.
++**No subas la dificultad a las cuentas nuevas:** ya mueren pronto. El problema está en el poder permanente y en que correr basta.
++
++### r3-1 · Enemigos que alcanzan a quien corre
++- **Qué pasa:** al preparar el golpe se paran (`if(e.atkWind>0)want=0` en `updateZombies`). El golpe tarda 0,35 s y a 6,8 m/s ya estás a 2,4 m, con un alcance de 1,15.
++- **Arreglo:** un paso corto hacia donde vas a estar mientras preparan el golpe, y que algunos te corten el paso en vez de seguirte. El aviso debe verse igual de claro y la esquiva perfecta tiene que seguir funcionando.
++- **Hecho cuando:** correr en círculos recibe entre 20 y 35 golpes por minuto **(propuesta)** y esquivar bien sigue evitando casi todos.
++
++### r3-2 · Tope al poder del árbol
++- **Qué pasa:** con el árbol al máximo empiezas con daño ×2,4 y no hay ningún tope (`mtCalc`, `kgCalc`). Ya se propuso en `segunda-campana.md` §6.4 y no se hizo.
++- **Arreglo:** limitar el daño inicial a ×1,6 **(propuesta)** y devolver el resto poco a poco entre las oleadas 1 y 10. El árbol debe explicarlo, y nadie pierde lo comprado.
++- **Decide Daniel** el tope y si se avisa a los jugadores.
++
++### r3-3 · Menos vida gratis
++- Se recuperan 15 puntos por oleada, más el árbol, los objetos y la curación por segundo. Ajusta solo lo que se acumula con el árbol alto.
++- **Hecho cuando:** el robot torpe con el árbol al máximo acaba al menos la mitad de las oleadas 5–10 por debajo del 70 % de vida **(propuesta)** y la cuenta nueva muere, de media, en la misma oleada que antes.
++
++### r3-4 · Postura en onis grandes
++- Lo que ya tienen los jefes, en versión corta. Quedó pendiente en la fase anterior.
++
++### r3-5 · Esquiva perfecta y cargas del dash
++- Ajustar la ventana (0,35 s), la recarga (1,5 s) y la señal de golpe con las cifras nuevas y la prueba de Daniel.
++
++### r3-6 · Hoja de equilibrio al día
++- Cargas del dash, dificultad tardía, cofres, postura, Campaña 2 y el tope nuevo. No borres datos de la hoja de Daniel sin su permiso.
++
++**Puerta de R3:** Daniel juega con su cuenta y dice que ya no es fácil, pero que las muertes son justas.
++
++---
++
++## R4 · Rendimiento móvil
++
++Referencia de la auditoría del 14 dic (CPU ×4 emulada): ciudad 19,6 fps y bosque 9,1. Falta la medida real.
++1. **r4-1** Medir en el Android de Daniel: oleadas 6 y 15, bosque y Fragua.
++2. **r4-2** Simplificar los enemigos lejanos y limitar los visibles.
++3. **r4-3** Sangre y partículas según presupuesto.
++4. **r4-4** Valorar dividir `index.html`, solo si carga más rápido.
++
++Si R2 o R3 bajan los fps, se arregla en esa fase y no se deja para aquí.
++
++## R5 · Después
++
++Solo cuando R3 esté cerrada: revisar los botones táctiles, objetivos semanales y costes del árbol, Mesa AR en las gafas, flecos de la Campaña 2 (modelo de Orochi, monjes de la Fragua) y contenido nuevo.
+diff --git a/AGENTS.md b/AGENTS.md
+index 48520be..7b87cb1 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -12,7 +12,7 @@ Este proyecto lo desarrolla **Daniel** en español (prioridad: **Android táctil
+ - **DIRECCIÓN (8 dic 2026, Daniel):** Stick Rōnin es un **survivor hack-and-slash de oleadas**. El Modo Historia se descartó y se quitó de `index.html`: no lo vuelvas a crear. Solo se reciclan sus ideas (avisos 危, postura y ejecución 忍殺 en jefes, game feel por niveles). Todo se construye dentro de `index.html`, sin páginas ni juegos aparte.
+ - **Menos botones:** no añadas botones táctiles nuevos sin hablarlo con Daniel. No hay parry ni guardia: la defensa es dash con cargas y esquiva perfecta.
+ - **No asumas que algo del GDD ya existe en código:** comprueba siempre `handoff.md` y el código real en disco.
+-- **Fases:** F1 combate más claro → F2 contenido y progresión → F3 rendimiento móvil. Cada fase se cierra cuando Daniel la valida en su Android.
++- **Fases:** R0 ciudad → R1 editor → R2 animaciones → R3 dificultad → R4 rendimiento → R5 después (hoja de ruta v4, 22 dic 2026). Cómo hacer cada tarea: `02-DOCS/wiki/planes/que-se-sienta-bien.md`. Sin contenido nuevo hasta cerrar R3. Cada fase se cierra cuando Daniel la valida en su Android.
+ - **Ramas Git:** `dev` para pruebas; **nunca** `main` ni push forzado sin permiso explícito de Daniel. No borrar datos del ranking de Google Sheets ni grabar vídeos salvo petición expresa.
+ - **Fuera de alcance (`Not Now`):** Modo Historia, botones táctiles nuevos, publicar en tienda, migrar de motor y Asedio online.
+ 
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 0810deb..9fff96c 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -9,7 +9,7 @@ El desarrollador es Daniel. Escribe en español y juega en Android (a veces en P
+ - El Modo Historia (brawler estilo Sekiro, v2.0) se **descartó** y se quitó de `index.html`. No volver a crearlo.
+ - De Historia solo se reciclan ideas para la Arena: avisos 危, postura y ejecución 忍殺 en jefes, y game feel por niveles. La lógica de postura está en `engine/story-core.js`, que sigue en el repo pero no se carga.
+ - **Menos botones:** no añadir botones táctiles sin hablarlo con Daniel. La defensa es dash y esquiva perfecta; no hay parry ni guardia.
+-- Fases: F1 combate más claro → F2 contenido y progresión → F3 rendimiento móvil.
++- Fases: R0 ciudad → R1 editor → R2 animaciones → R3 dificultad → R4 rendimiento → R5 después (hoja de ruta v4, 22 dic 2026). Cómo hacer cada tarea: `02-DOCS/wiki/planes/que-se-sienta-bien.md`. Sin contenido nuevo hasta cerrar R3.
+ - Todo se construye dentro de `index.html`; prohibido crear HTML o juegos aparte.
+ 
+ Daniel trabaja con **varios agentes** (Claude Code, Gemini/Antigravity, Codex, etc.) y sesiones renovadas. Para que nadie se pierda ni duplique trabajo:
+@@ -87,7 +87,7 @@ Versión publicada: **v1.8.1 (14 dic 2026)**, en GitHub Pages: repositorio `Dsme
+ | `modelo.html` | Taller de modelos (28 nov 2026): pintar pesos (a qué tramo pertenece cada vértice) y ajustar el esqueleto de referencia, la escala y el estiramiento de cada modelo. |
+ | `anim-sync.js` | Lee de GitHub las animaciones exportadas (juego y editor). Al cambiarlo, sube su `?v=` en `index.html` y `editor.html`. |
+ | `animaciones/` | Animaciones que Daniel sube desde el editor (`anim-AAAAMMDD-HHMMSS.json`). |
+-| `roadmap.html` | Web visual Sumi-e de progreso del Roadmap v2.0 y relevo multi-agente (funciona offline y en móvil). |
++| `roadmap.html` | Web visual Sumi-e de progreso del Roadmap y relevo multi-agente (funciona offline y en móvil). |
+ | `roadmap-data.js` | Fuente de datos única del roadmap (`window.ROADMAP_DATA`) que todos los agentes deben mantener al día. |
+ | `02-DOCS/wiki/gdd/` | GDD v2.0 (`stick-ronin-gdd.md`), Roadmap (`roadmap.md`) y estado vivo multi-agente (`handoff.md`). |
+ | `README.md` | README público corto. |
+diff --git a/index.html b/index.html
+index 8cfacd0..429dfdd 100644
+--- a/index.html
++++ b/index.html
+@@ -7431,7 +7431,7 @@ function showTitle(){
+    <button class="edl" id="bInfo" type="button">${UI_ICO.info} Guía</button>
+    ${window.XRS&&XRS.on?'<button class="edl" id="bArExit" type="button" style="grid-column:1/-1">🥽 Salir de la Mesa AR</button>':window.XRS&&(XRS.supported||XRS.force)?'<button class="edl" id="bAR" type="button" style="grid-column:1/-1;border-color:var(--red)">🥽 Mesa AR 卓 · Meta Quest</button>':''}
+   </div>
+-  ${/github\.io$/.test(location.hostname)?'':`<div class="sr-actions" style="margin-top:0"><a class="edl edbig" href="editor.html">${UI_ICO.film} Editor${km?` · ${km}`:''}</a><a class="edl edbig" href="roadmap.html">🗺 Roadmap v2.0</a></div>`}
++  ${/github\.io$/.test(location.hostname)?'':`<div class="sr-actions" style="margin-top:0"><a class="edl edbig" href="editor.html">${UI_ICO.film} Editor${km?` · ${km}`:''}</a><a class="edl edbig" href="roadmap.html">🗺 Roadmap</a></div>`}
+   ${verTag()}
+  </div>`;
+  fillRank($('rkList'))}
+diff --git a/roadmap-data.js b/roadmap-data.js
+index 5005409..5cc8ab2 100644
+--- a/roadmap-data.js
++++ b/roadmap-data.js
+@@ -8,6 +8,10 @@
+      El Modo Historia se descartó y se quitó del juego; sus ideas útiles
+      (postura/ejecución, avisos 危, game feel por niveles) se reciclan en la Arena.
+      Todo se construye dentro de `index.html` reutilizando lo que ya existe.
++   - HOJA DE RUTA v4 (22 dic 2026): R0 ciudad, R1 editor, R2 animaciones,
++     R3 dificultad, R4 rendimiento, R5 después. El cómo de cada tarea está en
++     `02-DOCS/wiki/planes/que-se-sienta-bien.md`.
++   - `handoff.builtNow` y `notBuiltYet` son listas de textos, no de objetos.
+    - Al terminar cualquier tarea o sesión, actualiza:
+        1) `meta.updatedAt`, `meta.updatedBy`, `meta.activePhaseId`, `meta.summary`
+        2) `handoff` (qué se hizo, qué NO se hizo, avisos y siguiente paso exacto)
+@@ -20,28 +24,25 @@ window.ROADMAP_DATA = {
+   meta: {
+     project: "Stick Rōnin 3D",
+     direction: "Survivor hack-and-slash de oleadas (stickmans, armas japonesas, tinta sumi-e)",
+-    baseline: "v1.8 publicada en main (13 dic 2026): todo lo que había en dev",
++    baseline: "v1.8.1 publicada en main; Campaña 2 completa en dev",
+     engine: "Three.js 0.172.0 Web (index.html + Sumi-e + Blender + Editor)",
+-    updatedAt: "2026-12-15 20:10",
+-    updatedBy: "Claude Code — C2 completa en dev: Eclipse y Yamata-no-Orochi",
+-    activePhaseId: "f1-combate",
+-    summary:
+-      "Survivor hack-and-slash de oleadas (v1.8 publicada en main; pruebas y plan nuevo en dev). Completada auditoría autónoma multi-agente de 5h sobre dev (>100 partidas reales en Chrome headless + 20.000 simulaciones Monte-Carlo): catalogados 20 bugs/hallazgos (B-01..B-20) y diseñada la nueva fase C2 «2.ª Campaña por venir» (rebalanceo empírico, mejoras visuales Sumi-e, 3 nuevos biomas, Contratos de Calamidad 災 y Altar Kintsugi)."
++    updatedAt: "2026-12-22 18:40",
++    updatedBy: "Claude Code — hoja de ruta v4: que se sienta bien",
++    activePhaseId: "r0-ciudad",
++    summary: "Hoja de ruta v4. Daniel siente el juego muy fácil y soso, y el editor no funciona bien. Orden: ciudad, editor, animaciones, dificultad y rendimiento. Nada de contenido nuevo hasta cerrar la dificultad. Detalle y mediciones en 02-DOCS/wiki/planes/que-se-sienta-bien.md."
+   },
+ 
+   handoff: {
+-    whereWeLeftOff:
+-      "Campaña 2 completa en dev (c2-1 a c2-10): fallos, equilibrio, dioses, poder visible, despertar de armas, objetivos, Puerto Fantasma (cangrejo, Umibōzu), Fragua volcánica (Shuten-dōji), Eclipse (clima, Yamata-no-Orochi), calamidad y altar. main sigue en v1.8.1.",
+-    nextExactStep:
+-      "1) Daniel prueba en el móvil Puerto, Fragua, Eclipse y despertar (dojo o enlace de dev). 2) Pulir lo que diga. 3) Publicar en main como v1.9 solo cuando Daniel lo apruebe.",
++    whereWeLeftOff: "Campaña 2 completa en dev, sin probar en Android. El 22 dic se revisaron juego y editor con 17 partidas de robot y se reescribió la hoja de ruta. El código del juego no se ha tocado.",
++    nextExactStep: "1) Lee 02-DOCS/wiki/planes/que-se-sienta-bien.md. 2) Crea el worktree: git worktree add ../stick-ronin-r0 -b r0-ciudad origin/dev. 3) Empieza por r0-1: primero la prueba que falla y después el arreglo. Las fases van de una en una.",
+     builtNow: [
+-    { date: "2026-12-15", agent: "Claude Code", summary: "Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde." },
+-    { date: "2026-12-14", agent: "Antigravity (Gemini)", summary: "Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js)." },
+-    { date: "2026-12-10", agent: "Claude Code", summary: "Mesa AR 卓 (Meta Quest 3): el mapa como diorama sobre tu mesa en realidad mixta (WebXR immersive-ar), jugado con los mandos del Quest; HUD y menús en la mesa; engine/xr-table.js (SRXR)." },
+-    { date: "2026-12-10", agent: "Claude Code", summary: "Lobo 狼 (okami) como enemigo: manadas de 2-3 desde la oleada 6 que te rodean y saltan a morder de uno en uno con aviso 危; modelo ZMW, pose procedural con agazapado, salto y mordisco (IK con polos), muerte de lado con ceniza y botón en el dojo." },
+-    { date: "2026-12-10", agent: "Claude Code", summary: "Hero VFX 墨: SRVFX sobre EffekseerForWebGL 1.80.8 (local, MIT), 10 efectos Sumi-e (ejemplos CC0 recoloreados) en 忍殺, 体幹, 避, Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe; dentro del destino de SUMIE." },
+-    { date: "2026-12-09", agent: "Claude Code", summary: "Menas en las paredes de las terrazas, sin baliza, acumulables entre oleadas (tope 10) y con botín variado." },
+-    { date: "2026-12-09", agent: "Claude Code", summary: "Ciudad: terrazas deformadas (roca e ishigaki), suelo con textura y losas, 13 objetos pequeños de Blender repartidos por el pueblo." },
++      "2026-12-15 · Claude Code: Campaña 2: despertar de armas (12 evoluciones), Fragua volcánica con Shuten-dōji, Puerto Fantasma con cangrejo y Umibōzu, calamidad y altar, poder visible. Todo en dev con pruebas en verde.",
++      "2026-12-14 · Antigravity (Gemini): Auditoría multi-agente de 5h en dev + bot Playwright (tests/e2e/playtest-bot.mjs) + catálogo de 20 bugs (B-01..B-20) + Plan Maestro «2.ª Campaña por venir» (02-DOCS/wiki/planes/segunda-campana.md y fase C2 en roadmap-data.js).",
++      "2026-12-10 · Claude Code: Mesa AR 卓 (Meta Quest 3): el mapa como diorama sobre tu mesa en realidad mixta (WebXR immersive-ar), jugado con los mandos del Quest; HUD y menús en la mesa; engine/xr-table.js (SRXR).",
++      "2026-12-10 · Claude Code: Lobo 狼 (okami) como enemigo: manadas de 2-3 desde la oleada 6 que te rodean y saltan a morder de uno en uno con aviso 危; modelo ZMW, pose procedural con agazapado, salto y mordisco (IK con polos), muerte de lado con ceniza y botón en el dojo.",
++      "2026-12-10 · Claude Code: Hero VFX 墨: SRVFX sobre EffekseerForWebGL 1.80.8 (local, MIT), 10 efectos Sumi-e (ejemplos CC0 recoloreados) en 忍殺, 体幹, 避, Raijin, especiales, Henge, cofres, remates 危 y muertes de jefe; dentro del destino de SUMIE.",
++      "2026-12-09 · Claude Code: Menas en las paredes de las terrazas, sin baliza, acumulables entre oleadas (tope 10) y con botín variado.",
++      "2026-12-09 · Claude Code: Ciudad: terrazas deformadas (roca e ishigaki), suelo con textura y losas, 13 objetos pequeños de Blender repartidos por el pueblo.",
+       "Árbol del rōnin v2: 7 ramas y 60 nodos, 5 recursos (🪙 角 霊 桜 印), 58 logros que dan 印, bestiario (enemigos que se desbloquean y se pueden apagar; zombis nuevos 爆 Bakudan y 狂 Kyō), salida en las oleadas 5/10/15/20 y retos 難 en la armería",
+       "Dash con 2 cargas tras el especial en LANZAR y 3 puntos encima (rojo especial, blancos dash)",
+       "Esquiva perfecta 避: devuelve una carga y destello",
+@@ -55,17 +56,22 @@ window.ROADMAP_DATA = {
+       "Apertura dopaminérgica de cofres 箱: anticipación squash-and-stretch + crescendo pentatónico Yo + redoble taiko + micro-silencio antes del estallido, haz de luz + fuente física de monedas koban y tinta en canvas, ruleta con desaceleración exponencial y clic por cada premio, sello hanko + puntos de nivel animados, toque para saltar y botón 金箱 Probar cofre en Dojo"
+     ],
+     notBuiltYet: [
+-      "Ajustar los costes del árbol v2 tras la prueba en Android; sumidero para recursos sobrantes; el ranking no distingue las salidas en oleada alta",
+-      "Prueba en el Android de Daniel de todo lo anterior",
+-      "f1-3 HUD táctil y f1-6 game feel por niveles completo",
+-      "Hoja de equilibrio sin actualizar (cargas del dash, KG.late, cofres y postura)",
+-      "Los cofres que hay en el suelo al guardar vuelven a aparecer en otro sitio al continuar (se guarda la cola RUN.kg.chQ, no la posición)"
++      "R0: jugador bajo el suelo y enemigos atascados en la ciudad",
++      "R1: editor fiel al juego y cómodo con el dedo",
++      "R2: posturas propias, tronco que gira, ataques exagerados y cámara",
++      "R3: enemigos que alcanzan a quien corre y tope al poder del árbol",
++      "Prueba de la Campaña 2 en el Android de Daniel y publicación de la v1.9",
++      "Hoja de equilibrio sin actualizar"
+     ],
+     warnings: [
+       "El Modo Historia está DESCARTADO (Daniel, 8 dic 2026). No volver a crearlo; sus piezas se reciclan en la Arena.",
+       "Menos botones: no añadir botones nuevos al HUD táctil sin hablarlo con Daniel.",
+       "engine/story-core.js sigue en el repo (sin cargar en index.html) solo como librería de postura/ejecución reutilizable.",
+-      "Solo subir a `dev` (`git push origin dev`); NUNCA hacer push a `main` sin permiso explícito de Daniel."
++      "Solo subir a `dev` (`git push origin dev`); NUNCA hacer push a `main` sin permiso explícito de Daniel.",
++      "No añadir mapas, jefes ni armas hasta cerrar R3 (hoja de ruta v4).",
++      "Casi todas las fases tocan index.html: un worktree cada vez, no en paralelo.",
++      "Las cifras marcadas como propuesta en el plan las confirma Daniel.",
++      "engine/*.js se genera desde src/engine con npm run build:engine: no lo edites a mano."
+     ]
+   },
+ 
+@@ -93,6 +99,7 @@ window.ROADMAP_DATA = {
+   ],
+ 
+   notNow: [
++    "Mapas, jefes y armas nuevos hasta cerrar R3.",
+     "Modo Historia / brawler estilo Sekiro (descartado el 8 dic 2026).",
+     "Botones nuevos en el HUD táctil (guardia, fijar objetivo…): se busca menos botones, no más.",
+     "Publicar en tienda (Play Store) hasta cerrar combate, contenido y rendimiento.",
+@@ -102,113 +109,576 @@ window.ROADMAP_DATA = {
+ 
+   phases: [
+     {
+-      id: "f0-giro",
+-      code: "F0",
+-      title: "Giro a survivor hack-and-slash",
+-      subtitle: "Retirar el Modo Historia, primer cambio de combate y roadmap nuevo.",
+-      status: "done",
+-      gate: "Daniel decide la dirección (8 dic 2026): survivor hack-and-slash.",
++      id: "r0-ciudad",
++      code: "R0",
++      title: "La ciudad no te atasca",
++      subtitle: "Dos fallos que dejan oleadas sin final, y la v1.9.",
++      status: "in_progress",
++      gate: "Ninguna oleada se queda colgada en 20 partidas de robot, y Daniel da el visto bueno a la v1.9.",
+       metrics: [
+-        "Modo Historia fuera de index.html sin romper Arena, dojo, asedio ni mapas",
+-        "npm test y test:e2e en verde"
++        "0 casos bajo el suelo en 300 recorridos",
++        "0 oleadas colgadas en 20 partidas"
+       ],
+       tasks: [
+-        { id: "f0g-1", title: "Quitar el Modo Historia de index.html y el clip de guardia del editor", tag: "Limpieza", status: "done", owner: "Claude Code", notes: "STORY, Callejón (mapa 2), botones 守/◎ y teclas L/F fuera. engine/story-core.js queda en el repo para reciclar postura/ejecución." },
+-        { id: "f0g-2", title: "Dash con 2 cargas tras el especial (mismo botón)", tag: "Combate", status: "done", owner: "Claude Code", notes: "DASHC (2 cargas, 1,25 s), 3 puntos sobre LANZAR, sacudida si no quedan." },
+-        { id: "f0g-3", title: "Roadmap, GDD y handoff orientados a survivor", tag: "Docs", status: "done", owner: "Claude Code", notes: "Pilares 斬 群 鍛 墨." }
++        {
++          id: "r0-1",
++          title: "El jugador no acaba nunca bajo el suelo",
++          tag: "Fallo",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Causa confirmada: encajado en un muro, el motor de choques lo empuja 1,8 m hacia abajo. Hay prueba corta que lo reproduce."
++        },
++        {
++          id: "r0-2",
++          title: "Los enemigos rodean la escalera del castillo",
++          tag: "Fallo",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Se quedan encajados en la esquina y la oleada no acaba hasta que vas a por ellos. El rescate no salta si estás cerca."
++        },
++        {
++          id: "r0-3",
++          title: "Robot de pruebas que funcione en cualquier máquina",
++          tag: "Pruebas",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Hoy solo encuentra Chrome en Windows. Añadir aviso de oleada colgada y modo «correr en círculos»."
++        },
++        {
++          id: "r0-4",
++          title: "Arreglar las pruebas que fallan a veces",
++          tag: "Pruebas",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Fragua y contratos fallaron 1 de cada 4 veces. Buscar la causa, no saltarlas."
++        },
++        {
++          id: "r0-5",
++          title: "Probar la Campaña 2 en Android y publicar la v1.9",
++          tag: "Publicar",
++          status: "pending",
++          owner: "Daniel + Agente",
++          notes: "Puerto, Fragua, Eclipse y despertar. A main solo con el sí de Daniel."
++        }
+       ]
+     },
+     {
+-      id: "f1-combate",
+-      code: "F1",
+-      title: "Combate más claro",
+-      subtitle: "Que cada acción se entienda sin leer: dash con cargas, esquiva perfecta, avisos y golpes que se notan.",
+-      status: "in_progress",
+-      gate: "Daniel juega varias partidas en Android y dice que el combate se entiende y se siente mejor que en la v1.7.",
++      id: "r1-editor",
++      code: "R1",
++      title: "El editor enseña lo que hace el juego",
++      subtitle: "Primero que sea fiel; después, que sea cómodo con el dedo.",
++      status: "pending",
++      gate: "Daniel retoca un ataque en su Android y en el juego se ve igual.",
+       metrics: [
+-        "Nadie pregunta «¿por qué no puedo hacer dash?»: las cargas se ven de un vistazo",
+-        "Los ataques fuertes de onis y jefes se leen antes de recibirlos",
+-        "Ningún botón táctil nuevo"
++        "Menos de 1 cm entre editor y juego (hoy hasta 84 cm)",
++        "Tocar un punto no mueve nada",
++        "El muñeco ocupa al menos el 55 % de la pantalla (hoy 31–35 %)"
+       ],
+       tasks: [
+-        { id: "f1-1", title: "Dash con cargas visible y ajustado en Android", tag: "Combate", status: "in_progress", owner: "Claude Code + Daniel", notes: "Hecho en dev. Falta la prueba de Daniel: tiempo de recarga, número de cargas y posición de los puntos." },
+-        { id: "f1-2", title: "Pulir la esquiva perfecta 避", tag: "Combate", status: "in_progress", owner: "Claude Code", notes: "Hecho: devuelve una carga y destello. Pendiente según la prueba: ventana (KG.pdWin 0,35 s), recarga (1,5 s) y señal más clara de que llega un golpe." },
+-        { id: "f1-3", title: "Revisar el HUD táctil: menos botones y más claros", tag: "Móvil", status: "pending", owner: "Por asignar", notes: "Estudiar gancho contextual, cambio de arma y tamaño/posición de botones." },
+-        { id: "f1-4", title: "Avisos 危 en ataques fuertes de onis y jefes", tag: "Combate", status: "done", owner: "Claude Code", notes: "PERIL: 危 encima y zona roja que se llena (círculo, cono, línea) en onis aka/ki/midori, Ō-oni y Karura. Commit 241be52." },
+-        { id: "f1-5", title: "Postura y ejecución 忍殺 en jefes", tag: "Combate", status: "done", owner: "Claude Code", notes: "BPO en index.html (sin story-core): golpes, espalda y esquiva perfecta llenan la postura; rota, 3,2 s aturdido y 忍殺 quita 18 %. Onis normales aún no. Commit 617d47d." },
+-        { id: "f1-6", title: "Game feel por niveles (golpe, esquiva perfecta, ejecución)", tag: "Game Feel", status: "in_progress", owner: "Claude Code", notes: "Reciclado de storyFeel: hit-stop, temblor, destello y bajada de sonido escalados, con los interruptores de Ajustes." },
+-        { id: "f1-7", title: "Validación en Android", tag: "Móvil", status: "pending", owner: "Daniel + Agente", notes: "Puerta Go/No-Go de la fase." }
++        {
++          id: "r1-1",
++          title: "Un solo reproductor de animaciones para editor y juego",
++          tag: "Editor",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "El editor curva los movimientos y clava los pies; el juego no. Va lo primero de la fase."
++        },
++        {
++          id: "r1-2",
++          title: "Tocar un punto lo elige, no lo mueve",
++          tag: "Editor",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Con 3 píxeles de temblor movía la pose 13 cm y creaba una clave nueva."
++        },
++        {
++          id: "r1-3",
++          title: "Elegir entre puntos amontonados",
++          tag: "Editor",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Volver a tocar pasa al siguiente punto, y se ve en grande cuál está elegido."
++        },
++        {
++          id: "r1-4",
++          title: "No perder cambios",
++          tag: "Editor",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Segundo dedo durante el arrastre, puntos fijados al deshacer y línea de tiempo."
++        },
++        {
++          id: "r1-5",
++          title: "Más muñeco y menos botones",
++          tag: "Editor",
++          status: "pending",
++          owner: "Daniel + Agente",
++          notes: "La especificación del 28 nov sigue sin aprobar: enseñar un boceto a Daniel antes de construir."
++        },
++        {
++          id: "r1-6",
++          title: "Ver el ataque quieto y corriendo",
++          tag: "Editor",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Corriendo casi solo se ven los brazos, y el editor no lo enseña."
++        },
++        {
++          id: "r1-7",
++          title: "Poder animar dash, salto, golpe recibido, muerte y ejecución",
++          tag: "Editor",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Hoy no hay hueco para ellos. Necesario para la fase R2."
++        },
++        {
++          id: "r1-8",
++          title: "Fluidez y prueba en el móvil",
++          tag: "Móvil",
++          status: "pending",
++          owner: "Daniel + Agente",
++          notes: "Medir el arrastre y optimizar solo si da tirones. Cierra la fase."
++        }
+       ]
+     },
+     {
+-      id: "f2-contenido",
+-      code: "F2",
+-      title: "Contenido y progresión",
+-      subtitle: "Más razones para volver a jugar: mapas, jefes, armas y metas largas.",
++      id: "r2-animaciones",
++      code: "R2",
++      title: "Animaciones con vida",
++      subtitle: "Siluetas grandes que se lean a distancia de móvil.",
+       status: "pending",
+-      gate: "Daniel quiere seguir jugando después de superar la oleada 20.",
++      gate: "Daniel juega y dice que pegar, moverse y recibir golpes ya no es soso.",
+       metrics: [
+-        "Un mapa y un jefe nuevos jugables",
+-        "Cada arma revisada con su estilo y su especial pulidos"
++        "Golpe recibido, dash y salto con postura propia",
++        "Estela de la katana sin esquinas",
++        "Sin perder ritmo ni daño por segundo"
+       ],
+       tasks: [
+-        { id: "f2-1", title: "Revisión arma por arma (tras la kusarigama)", tag: "Armas", status: "pending", owner: "Por asignar", notes: "Animaciones editables en el editor, especial y estilo Ryū de cada una." },
+-        { id: "f2-2", title: "Tercer mapa (Blender/MAPJ)", tag: "Mapas", status: "pending", owner: "Por asignar", notes: "Con el addon de Blender; ampliar MAPJ más allá del bosque." },
+-        { id: "f2-3", title: "Jefe nuevo: Ōmukade 大百足 (ciempiés/gusano procedural)", tag: "Enemigos", status: "done", owner: "Antigravity (Gemini)", notes: "Implementado en engine/worm-boss.js (SRWorm) e integrado en index.html (oleada 15 + botón en Dojo). 18 segmentos Verlet con límite angular, colisión SRPhysics, 36 patas IK en onda, renderizado InstancedMesh sumi-e, avisos 危 (embestida lineal y látigo circular), postura BPO y ejecución 忍殺 con corte de cola. Verificado con Vitest + Playwright + captura visual." },
+-        { id: "f2-4", title: "Metas largas: árbol del rōnin, prestigio y desafíos", tag: "Progresión", status: "in_progress", owner: "Claude Code", notes: "Árbol v2 (8 dic 2026): 7 ramas, 60 nodos, 5 recursos, 58 logros, bestiario, salidas y retos 難. Diseño en 02-DOCS/wiki/ftd/arbol-ronin-v2.md. Faltan objetivos semanales y ajustar costes." },
+-        { id: "f2-5", title: "Cofres 箱 con objetos pasivos 道具 y transformaciones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Petición de Daniel (estilo Vampire Survivors). CH, DOGU, DGREC. Commit 3451ed9. Falta ajustar con su prueba." },
+-        { id: "f2-6", title: "Más dificultad desde la oleada 10", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba." },
+-        { id: "f2-7", title: "Locomoción procedural de enemigos (Foot-IK + SRCrowd)", tag: "Animación", status: "done", owner: "Antigravity (Gemini)", notes: "Implementado en src/engine/gpu-crowd.js (6 marchas procedurales GPU, ~135 KB VRAM, 0 CPU extra) y engine/procedural-locomotion.js (SRLoco: IK analítico 2 huesos + Foot Locking sin patinaje + muelles lean/bank/bob/hit-react + brazos reactivos). 41/41 tests Vitest y verificado en Chrome Playwright." },
+-        { id: "f2-8", title: "Mesa AR 卓 para Meta Quest 3 (passthrough)", tag: "Plataforma", status: "in_progress", owner: "Claude Code", notes: "engine/xr-table.js (SRXR) + bloque XR de index.html: immersive-ar, hit-test y ancla, tablero escalado y recortado sobre la mesa, mandos del Quest como mando virtual, adelante = donde miras, HUD en la mesa. 11 dic: menú 3D estilo tinta (láser + gatillo/pellizco, toque con dedo o mando, stick un hueco), sin agarre lateral, popping arreglado (cámara unión de los ojos). Vitest 118/118 + Playwright con IWER. Falta probarlo en las gafas (fps en la oleada 10). Detalle en 02-DOCS/wiki/ftd/mesa-ar-quest.md." }
++        {
++          id: "r2-1",
++          title: "Recibir un golpe se nota",
++          tag: "Animación",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Hoy usa la postura del salto. Leve y fuerte, según de dónde venga."
++        },
++        {
++          id: "r2-2",
++          title: "Dash con salida y frenada",
++          tag: "Animación",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Hoy es una postura congelada. Debe seguir saliendo al instante."
++        },
++        {
++          id: "r2-3",
++          title: "Salto, aterrizaje y frenazo",
++          tag: "Animación",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Impulso, subida, caída y flexión al aterrizar."
++        },
++        {
++          id: "r2-4",
++          title: "El tronco se retuerce: hombros y cadera por separado",
++          tag: "Modelo",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Es la causa de que los golpes salgan rígidos. Las animaciones viejas no deben cambiar."
++        },
++        {
++          id: "r2-5",
++          title: "Estela de espada curva",
++          tag: "Efectos",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Las animaciones hechas a mano dejan una estela con esquinas; las automáticas ya salen lisas."
++        },
++        {
++          id: "r2-6",
++          title: "Ataques exagerados, arma por arma",
++          tag: "Armas",
++          status: "pending",
++          owner: "Daniel + Agente",
++          notes: "Katana primero; Daniel la aprueba y se sigue con maza, nitō y el resto."
++        },
++        {
++          id: "r2-7",
++          title: "Cámara más cerca",
++          tag: "Cámara",
++          status: "pending",
++          owner: "Daniel + Agente",
++          notes: "Preparar 2 o 3 distancias para que Daniel elija. El rōnin mide hoy menos de una décima parte de la pantalla."
++        },
++        {
++          id: "r2-8",
++          title: "Golpes con niveles: normal, crítico, esquiva perfecta y ejecución",
++          tag: "Sensación",
++          status: "in_progress",
++          owner: "Por asignar",
++          notes: "Pausa, temblor, destello y sonido, con los interruptores de Ajustes. Empezado en la antigua F1."
++        },
++        {
++          id: "r2-9",
++          title: "Reposo y carrera con más movimiento",
++          tag: "Animación",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Brazos y cuerpo casi no se mueven. Variantes para armas ligeras y pesadas."
++        }
+       ]
+     },
+     {
+-      id: "f3-rendimiento",
+-      code: "F3",
++      id: "r3-dificultad",
++      code: "R3",
++      title: "Que cueste ganar",
++      subtitle: "Correr no basta y el árbol no regala las primeras oleadas.",
++      status: "pending",
++      gate: "Daniel juega con su cuenta y dice que ya no es fácil, pero que las muertes son justas.",
++      metrics: [
++        "Correr en círculos: 20–35 golpes por minuto (hoy 0–14)",
++        "Con el árbol al máximo, la vida baja del 70 % en la mitad de las oleadas 5–10",
++        "Las cuentas nuevas no lo tienen más difícil"
++      ],
++      tasks: [
++        {
++          id: "r3-1",
++          title: "Enemigos que alcanzan a quien corre",
++          tag: "Enemigos",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Hoy se paran para pegar y ya no estás. Paso corto hacia tu camino y algunos que te cortan el paso."
++        },
++        {
++          id: "r3-2",
++          title: "Tope al poder del árbol al empezar",
++          tag: "Equilibrio",
++          status: "pending",
++          owner: "Daniel + Agente",
++          notes: "Hoy empiezas con daño ×2,4. Propuesta: ×1,6 y el resto entre las oleadas 1 y 10. Decide Daniel."
++        },
++        {
++          id: "r3-3",
++          title: "Menos vida gratis con el árbol alto",
++          tag: "Equilibrio",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Con el árbol al máximo casi todas las oleadas acaban con la vida llena."
++        },
++        {
++          id: "r3-4",
++          title: "Postura en onis grandes",
++          tag: "Enemigos",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Lo que ya tienen los jefes, en versión corta."
++        },
++        {
++          id: "r3-5",
++          title: "Ajustar esquiva perfecta y cargas del dash",
++          tag: "Combate",
++          status: "in_progress",
++          owner: "Daniel + Agente",
++          notes: "Ya construido. Falta la prueba de Daniel y ajustar tiempos y señal."
++        },
++        {
++          id: "r3-6",
++          title: "Hoja de equilibrio al día",
++          tag: "Equilibrio",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Dash, dificultad tardía, cofres, postura, Campaña 2 y el tope nuevo."
++        }
++      ]
++    },
++    {
++      id: "r4-rendimiento",
++      code: "R4",
+       title: "Rendimiento móvil",
+-      subtitle: "60 fps estables en Android con hordas grandes.",
++      subtitle: "Fluido en Android con hordas grandes.",
+       status: "pending",
+       gate: "45–60 fps en el Android de Daniel en la oleada 15 del bosque.",
+       metrics: [
+-        "≥45 fps en Android gama media con ~90 enemigos",
+-        "Sin tirones al morir muchos enemigos a la vez"
++        "≥45 fps con unos 90 enemigos",
++        "Sin tirones al morir muchos a la vez"
+       ],
+       tasks: [
+-        { id: "f3-1", title: "Medir en Android real (oleadas 6, 15 y bosque)", tag: "Rendimiento", status: "pending", owner: "Daniel + Agente", notes: "Base para decidir qué optimizar." },
+-        { id: "f3-2", title: "Simplificar enemigos lejanos y limitar visibles", tag: "Rendimiento", status: "pending", owner: "Por asignar", notes: "GPU crowd (SRCrowd), LOD y tope de dibujados." },
+-        { id: "f3-3", title: "Gore y partículas según presupuesto", tag: "Rendimiento", status: "pending", owner: "Por asignar", notes: "Ajustar SRGore y goreLite con datos de Android." },
+-        { id: "f3-4", title: "Valorar dividir index.html en módulos", tag: "Código", status: "pending", owner: "Por asignar", notes: "Solo si ayuda a cargar más rápido en móvil." }
++        {
++          id: "r4-1",
++          title: "Medir en el Android de Daniel",
++          tag: "Rendimiento",
++          status: "pending",
++          owner: "Daniel + Agente",
++          notes: "Oleadas 6 y 15, bosque y Fragua. Decide qué se optimiza."
++        },
++        {
++          id: "r4-2",
++          title: "Simplificar enemigos lejanos y limitar visibles",
++          tag: "Rendimiento",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Usar la horda por GPU que ya existe."
++        },
++        {
++          id: "r4-3",
++          title: "Sangre y partículas según presupuesto",
++          tag: "Rendimiento",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Ajustar con los datos de Android."
++        },
++        {
++          id: "r4-4",
++          title: "Valorar dividir el juego en módulos",
++          tag: "Código",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Solo si carga más rápido en móvil."
++        }
+       ]
+     },
+     {
+-      id: "c2-segunda-campana",
+-      code: "C2",
+-      title: "2.ª Campaña por venir",
+-      subtitle: "Continuación post-v1.8: rebalanceo empírico, evolución visual del rōnin/armas, 3 nuevos biomas con reglas vivas, Contratos de Calamidad y sumidero post-árbol.",
++      id: "r5-despues",
++      code: "R5",
++      title: "Después",
++      subtitle: "No se empieza hasta cerrar R3.",
+       status: "pending",
+-      gate: "Auditoría multi-agente de 5h sobre dev completada + Daniel valida la hoja de ruta de contenido, progresión y mejoras visuales.",
++      gate: "R3 cerrada por Daniel.",
+       metrics: [
+-        "0 bugs críticos de progresión/jefes (Ōmukade equiparado al 100 % con Ō-oni/Karura, bloqueo de reentrada en kgPickOni y anti-atasco de fin de oleada)",
+-        "Brecha de oro/min entre armas iniciales reducida de 15× a <2× sin perder identidad; desbloqueo de armas sin bloqueo por azar puro del suelo",
+-        "Progresión visual legible sin texto: armas, estelas Sumi-e y silueta del rōnin mutan con rareza, afilado, Henge y despertar 真打 Shin'uchi",
+-        "3 nuevos biomas de oleadas con mecánicas espaciales + Contratos de Calamidad 災 (1-10) + Altar Kintsugi para excedentes del Árbol v2 (0 botones táctiles nuevos)"
++        "Ningún mapa, jefe ni arma nuevos antes de tiempo"
+       ],
+       tasks: [
+-        { id: "c2-1", title: "Parche de integridad post-v1.8 (Ōmukade, kgPickOni, Bosque B-14 y anti-atascos)", tag: "Bugs / Core", status: "done", owner: "Claude Code", notes: "Corregir B-01..B-20 verificados en dev: Ōmukade (+20 魂, desbloqueo Ryū, logro komu 印, Matajefes, armadura/fases e inmunidad a ejecuciones «jefes no»), bloqueo done='1' en kgPickOni (evita salto de oleadas), spawnYokai en suelo en Bosque (arregla 50 % softlock de Onis a 16-20 m en cerezos), mapPull en updateZombies (evita auto-salto de valla 1,1 m), tope de spawns secundarios con waveQueue=0, caída de enemigos en tejados, #fjPick cerrado en openForge y veneno no letal con contrajuego por dash." },
+-        { id: "c2-2", title: "Rebalanceo de armas, estilos Ryū, Forja, Cofres y desbloqueo híbrido WPU", tag: "Equilibrio", status: "done", owner: "Claude Code", notes: "Rescatar Nitō (0.75→0.92) y Tekkō (1.0→1.12), suavizar SHOTSLOW de Tanegashima (0.35→0.52), acotar Ofuda (×7.5→×3.2), arreglar 5 estilos Ryū regresivos (Fūma, Kusari-kama, Oni-no-te, Abe, Niten), Pity Kintsugi en Piedra de los dioses (evita 44,9 % degradación de Letal), acero sin penalización por oleada, curva híbrida CH.need + tope de 2 Henge activos (evita clones 5/5 en Ol. 14), bajar hyotan (0.3→0.18) y peso ×3 + compra de planos en WPU (baja P99 de 6,11 h a 1,68 h)." },
+-        { id: "c2-3", title: "Reforma de Bendiciones Kago, Santuarios Hokora, Dados y Fusiones", tag: "Progresión", status: "done", owner: "Claude Code", notes: "Siempre 2 santuarios en suelo accesible; pulsar 🎲 Dados rota también el Kami oferente; habilitar a Inari desde oleada 1; dar utilidad anti-jefe a Fūjin (+65 % daño a inmunes al empuje), Benzaiten (Discordia: +20 % postura) y Raijin (rebote 1v1); equilibrar curación de fusiones chibana/ketsugetsu/kekkyo." },
+-        { id: "c2-4", title: "Evolución visual Sumi-e de armas, estelas, Henge y tarjetas de mejora", tag: "Visual / UX", status: "done", owner: "Claude Code", notes: "Uniforms uRarity/uAfi en estela trMat (trazo kasure + chispas kintsugi + halo Divino/humo Terrorífico), vetas doradas en mallas WT, adornos 3D ligeros en kgDrawPlayer por cada Henge (cuernos Oni, alas Tengu, colas Zorro, orbes Dragón, sombra Ninja) y chips visuales en cartas #kgo («−1 golpe por zombi» y ruta a Fusión)." },
+-        { id: "c2-5", title: "Despertar de Armas (真打 Shin'uchi — evoluciones supremas intra-partida)", tag: "Contenido", status: "done", owner: "Claude Code", notes: "12 evoluciones aspiracionales en oleadas 12-16 al combinar Arma Legendaria + 2 Martillos Tsuchi / Estilo Ryū, mutando nombre, aspecto y golpe final del combo sin añadir botones." },
+-        { id: "c2-6", title: "Micro-objetivos vivos dentro de la oleada (Campanas, Sellos y Mensajeros)", tag: "Gameplay", status: "done", owner: "Claude Code", notes: "Romper el kiting pasivo sin botones nuevos: Campanas Malditas 鐘 (escolta de campeones → cofre carmesí), Círculos de Purificación 祓 (mantener zona 12 s → Omiki en vivo) y Kitsune/Tanuki de tejados (premia gancho y parkour)." },
+-        { id: "c2-7", title: "Bioma 3: Puerto Fantasma de Dan-no-ura + Jefe Umibōzu", tag: "Mapas / Jefes", status: "done", owner: "Claude Code", notes: "Muelles, barcos encallados y mástiles con gancho; Marea Carmesí cada 5 oleadas que electrifica/ralentiza cota 0; cangrejos Heikegani y coloso marino con postura en tentáculos/manos." },
+-        { id: "c2-8", title: "Bioma 4: Fragua Volcánica del Monte Hiei + Jefe Shuten-dōji", tag: "Mapas / Jefes", status: "done", owner: "Claude Code", notes: "Canales de escoria incandescente (empujar enemigos dentro los incinera), menas volcánicas explosivas de doble acero y rey Oni de 2 fases." },
+-        { id: "c2-9", title: "Bioma 5 Final: Eclipse del Santuario Roto + Hidra Yamata-no-Orochi", tag: "Endgame", status: "done", owner: "Claude Code", notes: "Clima cambiante cada 5 oleadas gobernado por un Kami corrupto y jefe final multicabeza en oleada 25 reutilizando y ampliando engine/worm-boss.js." },
+-        { id: "c2-10", title: "Contratos de Calamidad 災 (1-10), Altar Kintsugi post-Árbol y Ranking separado", tag: "Meta / Economía", status: "done", owner: "Claude Code", notes: "Sustituir inflación plana por contratos modulares con sellos por arma, abrir sumidero infinito para los +72 印 y excedentes de 🪙/角/霊/桜 (templado maestro, cosméticos de tinta y amuleto Omamori de Kami inicial) y separar en el ranking Camino Puro (Ol. 1) de Salidas 道." }
++        {
++          id: "r5-1",
++          title: "Botones táctiles: menos y más claros",
++          tag: "Móvil",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Gancho según contexto, cambio de arma, tamaño y posición. Ninguno nuevo."
++        },
++        {
++          id: "r5-2",
++          title: "Metas largas: objetivos semanales y costes del árbol",
++          tag: "Progresión",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Incluye en qué gastar los recursos que sobran y separar en la clasificación las salidas en oleada alta."
++        },
++        {
++          id: "r5-3",
++          title: "Mesa AR en las gafas",
++          tag: "Plataforma",
++          status: "in_progress",
++          owner: "Daniel + Agente",
++          notes: "Construida. Falta probarla en las Quest 3. Detalle en 02-DOCS/wiki/ftd/mesa-ar-quest.md."
++        },
++        {
++          id: "r5-4",
++          title: "Flecos de la Campaña 2",
++          tag: "Contenido",
++          status: "pending",
++          owner: "Por asignar",
++          notes: "Modelo de Yamata-no-Orochi, monjes de la Fragua, piezas flojas de los mapas y cofres que cambian de sitio al continuar."
++        },
++        {
++          id: "r5-5",
++          title: "Contenido nuevo",
++          tag: "Contenido",
++          status: "pending",
++          owner: "Daniel",
++          notes: "Se decide con Daniel cuando el juego se sienta bien."
++        }
++      ]
++    },
++    {
++      id: "base",
++      code: "✓",
++      title: "Ya construido",
++      subtitle: "Giro a survivor, combate, contenido y Campaña 2 (8–15 dic 2026).",
++      status: "done",
++      gate: "Todo está en dev. En main sigue la v1.8.1.",
++      metrics: [],
++      tasks: [
++        {
++          id: "f0g-1",
++          title: "Quitar el Modo Historia de index.html y el clip de guardia del editor",
++          tag: "Limpieza",
++          status: "done",
++          owner: "Claude Code",
++          notes: "STORY, Callejón (mapa 2), botones 守/◎ y teclas L/F fuera. engine/story-core.js queda en el repo para reciclar postura/ejecución."
++        },
++        {
++          id: "f0g-2",
++          title: "Dash con 2 cargas tras el especial (mismo botón)",
++          tag: "Combate",
++          status: "done",
++          owner: "Claude Code",
++          notes: "DASHC (2 cargas, 1,25 s), 3 puntos sobre LANZAR, sacudida si no quedan."
++        },
++        {
++          id: "f0g-3",
++          title: "Roadmap, GDD y handoff orientados a survivor",
++          tag: "Docs",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Pilares 斬 群 鍛 墨."
++        },
++        {
++          id: "f1-4",
++          title: "Avisos 危 en ataques fuertes de onis y jefes",
++          tag: "Combate",
++          status: "done",
++          owner: "Claude Code",
++          notes: "PERIL: 危 encima y zona roja que se llena (círculo, cono, línea) en onis aka/ki/midori, Ō-oni y Karura. Commit 241be52."
++        },
++        {
++          id: "f1-5",
++          title: "Postura y ejecución 忍殺 en jefes",
++          tag: "Combate",
++          status: "done",
++          owner: "Claude Code",
++          notes: "BPO en index.html (sin story-core): golpes, espalda y esquiva perfecta llenan la postura; rota, 3,2 s aturdido y 忍殺 quita 18 %. Onis normales aún no. Commit 617d47d."
++        },
++        {
++          id: "f2-3",
++          title: "Jefe nuevo: Ōmukade 大百足 (ciempiés/gusano procedural)",
++          tag: "Enemigos",
++          status: "done",
++          owner: "Antigravity (Gemini)",
++          notes: "Implementado en engine/worm-boss.js (SRWorm) e integrado en index.html (oleada 15 + botón en Dojo). 18 segmentos Verlet con límite angular, colisión SRPhysics, 36 patas IK en onda, renderizado InstancedMesh sumi-e, avisos 危 (embestida lineal y látigo circular), postura BPO y ejecución 忍殺 con corte de cola. Verificado con Vitest + Playwright + captura visual."
++        },
++        {
++          id: "f2-5",
++          title: "Cofres 箱 con objetos pasivos 道具 y transformaciones",
++          tag: "Progresión",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Petición de Daniel (estilo Vampire Survivors). CH, DOGU, DGREC. Commit 3451ed9. Falta ajustar con su prueba."
++        },
++        {
++          id: "f2-6",
++          title: "Más dificultad desde la oleada 10",
++          tag: "Equilibrio",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Daniel: «muy raro morirse» desde la 10. KG.late/lateK. Commit 8c17c29. Ajustar tras su prueba."
++        },
++        {
++          id: "f2-7",
++          title: "Locomoción procedural de enemigos (Foot-IK + SRCrowd)",
++          tag: "Animación",
++          status: "done",
++          owner: "Antigravity (Gemini)",
++          notes: "Implementado en src/engine/gpu-crowd.js (6 marchas procedurales GPU, ~135 KB VRAM, 0 CPU extra) y engine/procedural-locomotion.js (SRLoco: IK analítico 2 huesos + Foot Locking sin patinaje + muelles lean/bank/bob/hit-react + brazos reactivos). 41/41 tests Vitest y verificado en Chrome Playwright."
++        },
++        {
++          id: "c2-1",
++          title: "Parche de integridad post-v1.8 (Ōmukade, kgPickOni, Bosque B-14 y anti-atascos)",
++          tag: "Bugs / Core",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Corregir B-01..B-20 verificados en dev: Ōmukade (+20 魂, desbloqueo Ryū, logro komu 印, Matajefes, armadura/fases e inmunidad a ejecuciones «jefes no»), bloqueo done='1' en kgPickOni (evita salto de oleadas), spawnYokai en suelo en Bosque (arregla 50 % softlock de Onis a 16-20 m en cerezos), mapPull en updateZombies (evita auto-salto de valla 1,1 m), tope de spawns secundarios con waveQueue=0, caída de enemigos en tejados, #fjPick cerrado en openForge y veneno no letal con contrajuego por dash."
++        },
++        {
++          id: "c2-2",
++          title: "Rebalanceo de armas, estilos Ryū, Forja, Cofres y desbloqueo híbrido WPU",
++          tag: "Equilibrio",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Rescatar Nitō (0.75→0.92) y Tekkō (1.0→1.12), suavizar SHOTSLOW de Tanegashima (0.35→0.52), acotar Ofuda (×7.5→×3.2), arreglar 5 estilos Ryū regresivos (Fūma, Kusari-kama, Oni-no-te, Abe, Niten), Pity Kintsugi en Piedra de los dioses (evita 44,9 % degradación de Letal), acero sin penalización por oleada, curva híbrida CH.need + tope de 2 Henge activos (evita clones 5/5 en Ol. 14), bajar hyotan (0.3→0.18) y peso ×3 + compra de planos en WPU (baja P99 de 6,11 h a 1,68 h)."
++        },
++        {
++          id: "c2-3",
++          title: "Reforma de Bendiciones Kago, Santuarios Hokora, Dados y Fusiones",
++          tag: "Progresión",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Siempre 2 santuarios en suelo accesible; pulsar 🎲 Dados rota también el Kami oferente; habilitar a Inari desde oleada 1; dar utilidad anti-jefe a Fūjin (+65 % daño a inmunes al empuje), Benzaiten (Discordia: +20 % postura) y Raijin (rebote 1v1); equilibrar curación de fusiones chibana/ketsugetsu/kekkyo."
++        },
++        {
++          id: "c2-4",
++          title: "Evolución visual Sumi-e de armas, estelas, Henge y tarjetas de mejora",
++          tag: "Visual / UX",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Uniforms uRarity/uAfi en estela trMat (trazo kasure + chispas kintsugi + halo Divino/humo Terrorífico), vetas doradas en mallas WT, adornos 3D ligeros en kgDrawPlayer por cada Henge (cuernos Oni, alas Tengu, colas Zorro, orbes Dragón, sombra Ninja) y chips visuales en cartas #kgo («−1 golpe por zombi» y ruta a Fusión)."
++        },
++        {
++          id: "c2-5",
++          title: "Despertar de Armas (真打 Shin'uchi — evoluciones supremas intra-partida)",
++          tag: "Contenido",
++          status: "done",
++          owner: "Claude Code",
++          notes: "12 evoluciones aspiracionales en oleadas 12-16 al combinar Arma Legendaria + 2 Martillos Tsuchi / Estilo Ryū, mutando nombre, aspecto y golpe final del combo sin añadir botones."
++        },
++        {
++          id: "c2-6",
++          title: "Micro-objetivos vivos dentro de la oleada (Campanas, Sellos y Mensajeros)",
++          tag: "Gameplay",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Romper el kiting pasivo sin botones nuevos: Campanas Malditas 鐘 (escolta de campeones → cofre carmesí), Círculos de Purificación 祓 (mantener zona 12 s → Omiki en vivo) y Kitsune/Tanuki de tejados (premia gancho y parkour)."
++        },
++        {
++          id: "c2-7",
++          title: "Bioma 3: Puerto Fantasma de Dan-no-ura + Jefe Umibōzu",
++          tag: "Mapas / Jefes",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Muelles, barcos encallados y mástiles con gancho; Marea Carmesí cada 5 oleadas que electrifica/ralentiza cota 0; cangrejos Heikegani y coloso marino con postura en tentáculos/manos."
++        },
++        {
++          id: "c2-8",
++          title: "Bioma 4: Fragua Volcánica del Monte Hiei + Jefe Shuten-dōji",
++          tag: "Mapas / Jefes",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Canales de escoria incandescente (empujar enemigos dentro los incinera), menas volcánicas explosivas de doble acero y rey Oni de 2 fases."
++        },
++        {
++          id: "c2-9",
++          title: "Bioma 5 Final: Eclipse del Santuario Roto + Hidra Yamata-no-Orochi",
++          tag: "Endgame",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Clima cambiante cada 5 oleadas gobernado por un Kami corrupto y jefe final multicabeza en oleada 25 reutilizando y ampliando engine/worm-boss.js."
++        },
++        {
++          id: "c2-10",
++          title: "Contratos de Calamidad 災 (1-10), Altar Kintsugi post-Árbol y Ranking separado",
++          tag: "Meta / Economía",
++          status: "done",
++          owner: "Claude Code",
++          notes: "Sustituir inflación plana por contratos modulares con sellos por arma, abrir sumidero infinito para los +72 印 y excedentes de 🪙/角/霊/桜 (templado maestro, cosméticos de tinta y amuleto Omamori de Kami inicial) y separar en el ranking Camino Puro (Ol. 1) de Salidas 道."
++        },
++        {
++          id: "f2-2",
++          title: "Mapas nuevos: Puerto, Fragua y Eclipse",
++          tag: "Mapas",
++          status: "done",
++          owner: "Por asignar",
++          notes: "Cubierto por c2-7, c2-8 y c2-9."
++        }
+       ]
+     }
+   ],
+ 
+   agentLog: [
++    {
++      date: "2026-12-22 18:40",
++      agent: "Claude Code",
++      phase: "Hoja de ruta v4",
++      done: "Revisión del juego y del editor (17 partidas de robot, medidas de animación y pruebas táctiles en móvil simulado) y hoja de ruta reescrita: R0–R5 con causa, sitio, arreglo y prueba de cada tarea. Las tareas pendientes de F1, F2 y F3 pasan a las fases nuevas. Causa del jugador bajo el suelo encontrada.",
++      notDone: "Código del juego y del editor sin arreglar todavía. Sin probar en Android ni en Quest.",
++      next: "Worktree r0-ciudad y tarea r0-1.",
++      files: [
++        "roadmap-data.js",
++        "roadmap.html",
++        "02-DOCS/wiki/planes/que-se-sienta-bien.md",
++        "02-DOCS/wiki/gdd/roadmap.md",
++        "02-DOCS/wiki/gdd/handoff.md"
++      ]
++    },
+     {
+       date: "2026-12-15 20:10",
+       agent: "Claude Code",
+diff --git a/roadmap.html b/roadmap.html
+index 9f679f5..d3ad0a5 100644
+--- a/roadmap.html
++++ b/roadmap.html
+@@ -926,11 +926,11 @@
+         <div class="two-col">
+           <div class="box">
+             <h3>✅ Qué SÍ está construido hoy</h3>
+-            <ul class="clean-list">${D.handoff.builtNow.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
++            <ul class="clean-list">${D.handoff.builtNow.map(x => `<li>${esc(x.summary || x)}</li>`).join("")}</ul>
+           </div>
+           <div class="box">
+             <h3>⬜ Qué NO está construido todavía</h3>
+-            <ul class="clean-list">${D.handoff.notBuiltYet.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
++            <ul class="clean-list">${D.handoff.notBuiltYet.map(x => `<li>${esc(x.summary || x)}</li>`).join("")}</ul>
+           </div>
+         </div>
+         <div class="box">
+-- 
+2.43.0
+
